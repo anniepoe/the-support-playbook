@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A fictional, read-only support playbook prototype with traceable answers.">
+<title>The Support Playbook | Annie Poe</title>
+<style>
+:root{--ink:#282237;--muted:#615b70;--accent:#513283;--light:#f1eaff;--paper:#fffdf9;--line:#ddd4e8;--warm:#fff5df;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:#fbf7ee;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:28px clamp(16px,4vw,48px) 34px}
+.ribbon{height:9px;border-radius:9px;background:linear-gradient(105deg,#e7b4a4 22%,#f6d593 22% 38%,#b5d6bb 38% 56%,#abd2d7 56% 74%,#cbb9ea 74%)}
+header{padding:30px 0 20px}
+.kicker{font:700 .75rem/1.2 system-ui;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+h1,h2{line-height:1.13;margin:0} h1{font:bold clamp(2.6rem,7vw,4.9rem)/1.01 Georgia,serif;letter-spacing:-.045em;margin:.22em 0}
+p{margin:.55em 0} .lead{font-size:clamp(1rem,2vw,1.2rem);max-width:46ch;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3.5vw,30px);min-width:0}
+.query{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+label{font-weight:700;display:block;margin-bottom:8px}
+input,button{font:inherit} input{padding:11px 12px;border:1px solid #8376a1;border-radius:10px;width:100%;min-width:0;background:#fff;color:var(--ink)}
+button{cursor:pointer;padding:9px 13px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--light);text-align:left}
+button[type=submit]{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}
+button:hover{filter:brightness(.94)} :focus-visible{outline:3px solid #175d61;outline-offset:2px}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:15px;margin-top:15px}
+.status{display:inline-block;background:#e2f4e9;padding:4px 8px;border-radius:6px;font-weight:700;font-size:.8rem;margin-bottom:9px}
+[data-result=no] .status{background:var(--warm)}
+#result-title{font-size:1.45rem}
+#sources{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.source{font-weight:700;text-decoration-thickness:.09em;color:var(--accent)}
+.small,footer{font-size:.88rem;color:var(--muted)}
+aside p{margin-bottom:1.1em}
+ol,ul{padding-left:1.3em} li+li{margin-top:.45em}
+details{margin-top:17px} summary{font-weight:650;cursor:pointer}
+article{margin:16px 0 0;padding-top:13px;border-top:1px solid var(--line)}
+article:target{background:var(--light);padding:14px;border-radius:10px}
+footer{margin-top:20px}
+@media(max-width:660px){.grid{grid-template-columns:1fr}.query{grid-template-columns:1fr}.query button{text-align:center}}
+</style>
+</head>
+<body>
+<main>
+<div class="ribbon" aria-hidden="true"></div>
+<header><div class="kicker">Portfolio prototype · Annie Poe</div><h1>The Support Playbook</h1><p class="lead">Find out what to retry, what to escalate, and where the answer came from.</p></header>
+<section class="card" aria-label="Ask the fictional playbook">
+<form id="question-form">
+<label for="question">What’s going wrong?</label>
+<div class="query"><input id="question" maxlength="400" placeholder="A webhook returned 429. Should I retry?" autocomplete="off"><button type="submit">Look it up</button></div>
+</form>
+<div class="examples" aria-label="Example questions">
+<button type="button" data-question="A webhook returned 429. Should I retry?">Webhook 429</button>
+<button type="button" data-question="The integration returned HTTP 401. What now?">HTTP 401</button>
+<button type="button" data-question="Onboarding is stuck on a missing account mapping.">Missing mapping</button>
+<button type="button" data-question="What is the refund policy?">Not in the playbook</button>
+</div>
+</section>
+<div class="grid">
+<section class="card" id="result" aria-labelledby="result-title" aria-live="polite">
+<span class="status" id="status">Ready</span>
+<h2 id="result-title">Pick an example or ask a question.</h2>
+<ol id="steps" hidden></ol><p id="owner" hidden></p><div id="sources" hidden></div>
+</section>
+<aside class="card" aria-label="About the prototype">
+<div class="kicker">Under the hood</div>
+<p><strong>One source of truth.</strong> The browser preview searches the same four fictional records used by the accompanying MCP server.</p>
+<p><strong>No guesswork.</strong> When there’s no match, the demo says so. When two issues match, it asks you to narrow the question.</p>
+<p class="small">This preview runs locally in your browser. It does not call an AI model, connect to company systems, send your text anywhere, or make changes. The actual MCP server is a separate part of the source bundle.</p>
+</aside>
+</div>
+<details class="card" id="library"><summary>Read the fictional playbook</summary><div id="docs"></div></details>
+<footer>Illustrative work sample. Fictional data only.</footer>
+</main>
+<script type="application/json" id="dataset">[{"id": "hook-429", "title": "Webhook rate limit (HTTP 429)", "location": "Integrations handbook / Delivery", "patterns": ["429", "rate limit", "too many requests", "retry after", "retry-after", "throttl"], "decision": "Retry after the wait time.", "steps": ["Check the Retry-After response header, if present. Wait before retrying.", "Replay one sample event in the test environment. Use its original event ID so it can be deduplicated.", "If the sample still gets a 429, send the timestamp and event ID to Integration Support. Do not replay the full queue."], "owner": "Integration Support"}, {"id": "hook-401", "title": "Webhook rejected (HTTP 401)", "location": "Integrations handbook / Authentication", "patterns": ["401", "unauthorized", "expired token", "credential expired", "authentication failed"], "decision": "Don’t retry until the connection is fixed.", "steps": ["Ask the workspace administrator to verify that the integration connection is active.", "Once the connection has been restored, replay one test event and check the delivery log.", "Escalate persistent failures to Integration Support with the event ID. Do not include credentials in a ticket."], "owner": "Integration Support"}, {"id": "setup-mapping", "title": "Onboarding blocked by a missing account mapping", "location": "Onboarding guide / Account setup", "patterns": ["account mapping", "missing mapping", "missing account id", "wrong account", "onboarding stuck", "mapping error"], "decision": "Check the account mapping before retrying.", "steps": ["Compare the workspace and external account IDs in the sandbox configuration.", "Ask the implementation owner to correct a missing or stale mapping.", "Verify a single sample record before resuming the import."], "owner": "Implementation"}, {"id": "hook-duplicate", "title": "Duplicate records after a retry", "location": "Integrations handbook / Duplicate delivery", "patterns": ["duplicate", "duplicated", "double record", "two copies", "twice"], "decision": "Pause retries and check the event IDs.", "steps": ["Compare the event IDs attached to the duplicate records.", "If the IDs match, ask Integration Support to check deduplication before replaying anything.", "Provide the IDs and timestamps, but do not delete records as part of triage."], "owner": "Integration Support"}]</script>
+<script>
+"use strict";
+function lookup(data, question) {
+  const q=question.trim().toLowerCase();
+  if (!q || [...q].length>400) return {status:"invalid_question",answer:"Enter a question of 1 to 400 characters."};
+  const matches=data.filter(d=>d.patterns.some(pattern=>q.includes(pattern)));
+  if (!matches.length) return {status:"not_found",answer:"I couldn't find a supported answer in this playbook.",sources:[]};
+  if (matches.length>1) return {status:"needs_clarification",answer:"I found more than one possible issue. Ask about one at a time.",sources:matches.map(({id,title})=>({id,title}))};
+  const {id,title,location,decision,steps,owner}=matches[0];
+  return {status:"found",answer:decision,steps,owner,sources:[{id,title,location}]};
+}
+const byId=id=>document.getElementById(id);
+const data=JSON.parse(byId("dataset").textContent);
+const question=byId("question"), library=byId("library");
+function element(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+for(const d of data){
+ const article=document.createElement("article");article.id=d.id;
+ article.append(element("h3",d.title),element("p",d.location),element("p",d.decision));
+ const list=document.createElement("ol");list.append(...d.steps.map(step=>element("li",step)));article.append(list,element("p","Escalate to: "+d.owner));byId("docs").append(article);
+}
+function render(query){
+ const result=lookup(data,query);
+ byId("result").dataset.result=result.status==="found"?"yes":"no";
+ byId("status").textContent=({found:"Source found",not_found:"No source found",needs_clarification:"Narrow your question",invalid_question:"Question needed"})[result.status];
+ byId("result-title").textContent=result.answer;
+ const steps=byId("steps");steps.replaceChildren(...(result.steps??[]).map(step=>element("li",step)));steps.hidden=!result.steps;
+ const owner=byId("owner");owner.textContent=result.owner?"Escalate to: "+result.owner:"";owner.hidden=!result.owner;
+ const sources=byId("sources");sources.replaceChildren();
+ for(const d of result.sources??[]){
+  const link=element("a",d.title);link.href="#"+d.id;link.className="source";
+  link.addEventListener("click",()=>{library.open=true;});
+  const p=element("p","");p.append(link);
+  if(d.location)p.append(element("span"," · "+d.location));sources.append(p);
+ }
+ sources.hidden=!sources.childElementCount;
+}
+byId("question-form").addEventListener("submit",e=>{e.preventDefault();render(question.value)});
+for (const button of document.querySelectorAll("[data-question]")) button.addEventListener("click",()=>{question.value=button.dataset.question;render(question.value);});
+</script>
+</body></html>
